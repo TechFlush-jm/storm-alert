@@ -91,7 +91,7 @@ const ago=d=>{const s=Math.round((Date.now()-new Date(d))/1000);if(!isFinite(s))
   if(s<60)return 'just now';if(s<3600)return Math.round(s/60)+' min ago';if(s<86400)return Math.round(s/3600)+' hr ago';return new Date(d).toLocaleDateString()};
 
 async function fetchData(){
-  if(!API){$('err').textContent='Saving is not set up yet. Paste your web app URL into config.js.';return null}
+  if(!API){$('err').textContent='This page is an old copy. Refresh the page (Ctrl + Shift + R) and try again.';return null}
   const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'read',pw})});
   return r.json();
 }
@@ -99,11 +99,11 @@ async function fetchData(){
 async function load(){
   try{
     const d=await fetchData();if(!d)return;
-    if(!d.ok){lock();$('err').textContent='That password is not right.';return}
+    if(!d.ok){lock();$('err').textContent='That password is not right. Check the spelling and try again.';return}
     try{sessionStorage.setItem('storm_pw',pw)}catch(e){}
     $('lock').hidden=true;$('dash').hidden=false;render(d);
     clearInterval(timer);timer=setInterval(load,30000);
-  }catch(e){$('err').textContent='Could not reach the Google Sheet. Check the URL in config.js.';$('when').textContent='Could not refresh. Trying again soon.'}
+  }catch(e){$('err').textContent='Could not reach the Google Sheet. Check the internet, refresh the page and try again.';$('when').textContent='Could not refresh. Trying again soon.'}
 }
 
 function render(d){
@@ -131,7 +131,7 @@ function render(d){
 $('list').addEventListener('toggle',e=>{const g=e.target.dataset.g;if(g===undefined)return;e.target.open?open.add(g):open.delete(g)},true);
 
 function lock(){clearInterval(timer);pw='';try{sessionStorage.removeItem('storm_pw')}catch(e){}$('dash').hidden=true;$('lock').hidden=false;$('pw').value=''}
-$('lock').addEventListener('submit',e=>{e.preventDefault();pw=$('pw').value.trim();$('err').textContent='Checking…';load()});
+$('lock').addEventListener('submit',e=>{e.preventDefault();pw=$('pw').value.trim().toLowerCase();$('err').textContent='Checking…';load()});
 $('refresh').onclick=load;
 $('lockBtn').onclick=lock;
 if(pw)load();
