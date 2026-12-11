@@ -32,7 +32,10 @@ header p{margin:0;color:var(--soft)}
 <style>
 main{padding:24px 0 40px}
 #lock{max-width:440px;margin:20px auto;background:var(--panel);border-radius:16px;padding:20px}
-#lock input{width:100%;min-height:48px;font-size:18px;border-radius:12px;border:2px solid var(--bolt);background:var(--bg);color:var(--ink);padding:8px 12px;margin:8px 0 12px}
+.pwrow{display:flex;gap:8px;margin:8px 0 12px}
+#lock input{flex:1;width:100%;min-height:48px;font-size:18px;border-radius:12px;border:2px solid var(--bolt);background:var(--bg)!important;color:var(--ink)!important;-webkit-text-fill-color:var(--ink);caret-color:var(--bolt);padding:8px 12px}
+#lock input.masked{-webkit-text-security:disc;letter-spacing:2px}
+#lock input:-webkit-autofill{-webkit-box-shadow:0 0 0 40px var(--bg) inset;-webkit-text-fill-color:var(--ink)}
 .err{color:var(--bad);font-weight:700;min-height:1.5em}
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0}
@@ -68,7 +71,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
   <form id="lock">
     <h2>Teacher password</h2>
     <label for="pw">Password</label>
-    <input id="pw" type="password" autocomplete="current-password" required>
+    <div class="pwrow"><input id="pw" type="text" class="masked" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" required><button class="btn" type="button" id="showPw" aria-pressed="false">Show</button></div>
     <button class="btn main" type="submit">Open</button>
     <p class="err" id="err" aria-live="polite"></p>
   </form>
@@ -153,6 +156,7 @@ $('list').addEventListener('toggle',e=>{const g=e.target.dataset.g;if(g===undefi
 function lock(){clearInterval(timer);pw='';try{sessionStorage.removeItem('storm_pw')}catch(e){}$('dash').hidden=true;$('lock').hidden=false;$('pw').value=''}
 $('lock').addEventListener('submit',e=>{e.preventDefault();pw=$('pw').value.trim().toLowerCase();$('err').textContent='Checking…';load()});
 $('refresh').onclick=load;
+$('showPw').onclick=()=>{const m=$('pw').classList.toggle('masked');$('showPw').textContent=m?'Show':'Hide';$('showPw').setAttribute('aria-pressed',String(!m));$('pw').focus()};
 $('freshBtn').onclick=()=>{$('mErr').textContent='';$('backup').checked=true;$('modal').hidden=false;$('mCancel').focus()};
 $('mCancel').onclick=()=>{$('modal').hidden=true};
 $('modal').addEventListener('keydown',e=>{if(e.key==='Escape')$('modal').hidden=true});
