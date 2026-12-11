@@ -120,13 +120,13 @@ function render(d){
     const g=r.Group,step=+r['Furthest step']||1,pass=r['Passed storm test']==='Yes';
     const tests=d.tests.filter(t=>String(t[1]).toLowerCase()===String(g).toLowerCase());
     const ans=H.filter(h=>!skip.has(h)).map(h=>`<div><small>${esc(h)}</small><p>${r[h]===''?'<span class="muted">—</span>':esc(r[h])}</p></div>`).join('');
-    const tl=tests.length?`<ol>${tests.map(t=>`<li><b>${esc(t[3])}</b> <span class="muted">(${esc(ago(t[0]))})</span><br>${esc(t[2])}</li>`).join('')}</ol>`:'<p class="muted">No storm tests yet.</p>';
+    const tl=tests.length?`<ol>${tests.map(t=>`<li><b>${esc(t[3])}</b> <span class="muted">(${esc(ago(t[0]))})</span><br>${esc(t[2])}${t[4]?`<br><i>Their bug idea before this test:</i> ${esc(t[4])}`:''}</li>`).join('')}</ol>`:'<p class="muted">No storm tests yet.</p>';
     return `<details class="g" data-g="${esc(g)}"${open.has(String(g))?' open':''}><summary>
       <span class="name">${esc(g)}<br><small class="muted">${esc(ago(r['Last update']))}</small></span>
       <span class="bar" title="Step ${step} of 5">${[1,2,3,4,5].map(i=>`<i class="${i<=step?'on':''}"></i>`).join('')}</span>
       <span class="pill no">${esc(r['Storm tests run']||0)} tests</span>
       <span class="pill ${pass?'yes':'no'}">${pass?'Passed':'Not yet'}</span></summary>
-      <div class="ans">${ans}<div class="tests"><small>Storm test history (how they kept fixing)</small>${tl}</div></div></details>`}).join('');
+      <div class="ans">${ans}<div class="tests"><small>Storm test history and bug ideas (how they debugged)</small>${tl}</div></div></details>`}).join('');
 }
 $('list').addEventListener('toggle',e=>{const g=e.target.dataset.g;if(g===undefined)return;e.target.open?open.add(g):open.delete(g)},true);
 

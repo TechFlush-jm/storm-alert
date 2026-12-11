@@ -154,6 +154,14 @@ a{color:var(--bolt)}
 .slot{min-height:40px;border-radius:20px;border:0;padding:4px 10px;font-weight:800;background:#fff;color:#222}
 .slot.empty{outline:3px dashed var(--bolt);background:#fff8d6}
 input.slot{width:80px}
+.bug{outline:4px solid var(--bolt)!important;outline-offset:3px;animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{outline-color:transparent}}
+.bugbox{border:3px solid var(--bad);border-radius:14px;padding:14px;margin-top:14px;background:#2a1830}
+.bugbox h4{font-family:"Baloo 2";font-size:28px;color:var(--bad);margin:0 0 6px}
+ul.tl{list-style:none;padding:0;margin:12px 0}
+ul.dq{list-style:none;padding:0;margin:12px 0;font-weight:700;color:var(--soft)}
+ul.dq li.ok{color:var(--good)}
+#retest:disabled{opacity:.45;cursor:not-allowed}
 .addrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
 .del{background:transparent;border:2px solid #fff;color:#fff;border-radius:16px;min-height:36px;padding:0 10px;font-weight:800}
 </style>
@@ -278,6 +286,7 @@ details.teach li{margin:6px 0}
     <li><b>Light sensing uses the LED screen.</b> If an icon stays on, light readings change. A "clear screen" or "pause" block after the alarm helps.</li>
     <li><b>The alarm may hear itself.</b> On a V2 the speaker can set off the sound sensor and the alarm keeps going. Let students find this, then ask what they could add (a pause, or a higher number).</li>
     <li><b>Hints, not answers:</b> the storm test only says what went wrong and asks a question. Students choose every block and number themselves.</li>
+    <li><b>Debug time:</b> after a failed test, the button locks. To test again, a group must wait 20 seconds, write what they think the bug is, and change their code. Their bug ideas show up on the teacher page.</li>
     <li><b>Saving:</b> answers save to your Google Sheet as students type (every few seconds), each storm test is logged, and "Send to my teacher" saves right away. View it all on the teacher page.</li>
     <li>Same group name = same row. Add a class letter if two classes might pick the same name (for example "P3 Thunder Cats").</li>
   </ul>
@@ -422,13 +431,13 @@ function progHTML(ro){
   const col=prog.loop==='forever'?'var(--basic)':prog.loop==='start'?'var(--basic)':'#5b6bd6';
   return `<div class="blk c" style="background:${col}"><div class="top">${loop}</div><div class="inner">${prog.rules.map((r,i)=>ruleHTML(r,i,ro)).join('')}</div></div>`;
 }
-function drawProg(){$('prog').innerHTML=progHTML(false);$('addRule').hidden=prog.rules.length>=2;S.prog=prog;changed()}
+function drawProg(){$('prog').innerHTML=progHTML(false);markBug&&markBug();$('addRule').hidden=prog.rules.length>=2;S.prog=prog;changed()}
 $('prog').addEventListener('input',e=>{if(e.target.dataset.k==='num')numIn(e)});
 $('prog').addEventListener('change',e=>{const t=e.target,k=t.dataset.k;if(!k)return;
   if(k==='loop')prog.loop=t.value;else prog.rules[+t.dataset.i][k]=k==='num'?(t.value===''?'':Math.max(0,Math.min(255,Math.round(+t.value)))):t.value;
   if(k==='num'){t.classList.toggle('empty',t.value==='');S.prog=prog;changed()}else drawProg();
-  $('results').innerHTML='';powerOn()});
-$('prog').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;prog.rules.splice(+b.dataset.del,1);drawProg();$('results').innerHTML=''});
+  clearResults();checkDebug();powerOn()});
+$('prog').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;prog.rules.splice(+b.dataset.del,1);drawProg();clearResults();checkDebug()});
 $('addRule').onclick=()=>{prog.rules.push(blank());drawProg()};
 function progText(){const p=S.prog;if(!p.loop)return '';return (p.loop==='start'?'on start':'forever')+': '+p.rules.map(r=>`if ${SENS[r.sensor]||'?'} ${OPS[r.op]||'?'} ${r.num===''?'?':r.num} then ${ACTS[r.act]?ACTS[r.act].label:'?'}`).join(' | ')}
 
@@ -442,6 +451,7 @@ function powerOn(){started=true}
 let lastPlay=0;
 setInterval(()=>{
   if(!progOn){paint(null);$('spk').textContent='';return}
+  if(Date.now()<errUntil){paint(X);$('spk').textContent='Error!';return}
   let hits=[];
   if(prog.loop==='forever')hits=alarmFor(env);
   else if(prog.loop==='start'&&started){hits=alarmFor(env);started=false}
@@ -453,23 +463,51 @@ setInterval(()=>{
   const now=Date.now();if(snd&&now-lastPlay>1300){lastPlay=now;ACTS[snd.act].play()}
 },150);
 
-/* storm test */
+/* storm test + debugging */
+const DEBUG_SECS=20;
+let dbg={on:false,prog:'',until:0,target:null,result:''};
+let errUntil=0;
+const X=[1,0,0,0,1, 0,1,0,1,0, 0,0,1,0,0, 0,1,0,1,0, 1,0,0,0,1];
+function clearResults(){if(!dbg.on)$('results').innerHTML=''}
+function markBug(){
+  document.querySelectorAll('#prog .bug').forEach(e=>e.classList.remove('bug'));
+  $('addRule').classList.remove('bug');
+  if(!dbg.on||!dbg.target)return;
+  const t=dbg.target;
+  if(t.type==='loop')document.querySelector('#prog [data-k=loop]')?.classList.add('bug');
+  else if(t.type==='add')$('addRule').classList.add('bug');
+  else{const blocks=document.querySelectorAll('#prog .inner > .blk.c');blocks[t.i]?.classList.add('bug')}
+}
+function checkDebug(){
+  if(!dbg.on)return;
+  const left=Math.max(0,Math.ceil((dbg.until-Date.now())/1000));
+  const idea=($('bugIdea')?.value||'').trim().length>=5;
+  const changed=progText()!==dbg.prog;
+  const set=(id,ok,txt)=>{const el=$(id);if(el){el.className=ok?'ok':'';el.textContent=(ok?'✓ ':'○ ')+txt}};
+  set('dq1',left===0,left?`Think time: ${left} seconds`:'Think time is done');
+  set('dq2',idea,'Write what you think the bug is');
+  set('dq3',changed,'Change something in your code');
+  $('retest').disabled=!(left===0&&idea&&changed);
+}
+setInterval(checkDebug,500);
+
 $('runTest').onclick=()=>{
   audioCtx();
   const out=$('results');
   if(!prog.loop||!prog.rules.every(ready)){out.innerHTML=`<p class="hint">Some yellow boxes are still empty. Fill in every box first.</p>`;return}
+  const bugIdea=dbg.on?($('bugIdea')?.value||'').trim():'';
   const rows=SCEN.map(s=>{const got=prog.loop==='forever'?alarmFor(s).length>0:false;return {s,got,ok:got===s.storm}});
   const list=rows.map(r=>`<li>${r.ok?'<span style="color:var(--good)">✓</span>':'<span style="color:var(--bad)">✗</span>'} ${r.s.name}: alarm ${r.got?'rang':'stayed quiet'}</li>`).join('');
-  let hint='';
+  let hint='',target=null;
   const bad=rows.find(r=>!r.ok);
   const sens=new Set(prog.rules.map(r=>r.sensor));
-  if(prog.loop==='start')hint='Your micro:bit only checked one time, right when it turned on. Storms can come at any time. Which block keeps checking over and over?';
+  if(prog.loop==='start'){hint='Your micro:bit only checked one time, right when it turned on. Storms can come at any time. Which block keeps checking over and over?';target={type:'loop'}}
   else if(bad){
     const s=bad.s;
-    if(s.storm&&!(sens.has(s.id==='flash'?'light':'sound')))hint=`The ${s.id==='flash'?'lightning':'thunder'} sneaked past! Your alarm is not watching ${s.id==='flash'?'light':'sound'} yet. What could you add?`;
+    if(s.storm&&!(sens.has(s.id==='flash'?'light':'sound'))){hint=`The ${s.id==='flash'?'lightning':'thunder'} sneaked past! Your alarm is not watching ${s.id==='flash'?'light':'sound'} yet. What could you add?`;target={type:'add'}}
     else{
       const need=(s.id==='flash'||s.id==='dark')?'light':'sound';
-      const r=prog.rules.find(x=>s.storm?x.sensor===need:fires(x,s))||prog.rules[0];
+      const i=Math.max(0,prog.rules.findIndex(x=>s.storm?x.sensor===need:fires(x,s)));const r=prog.rules[i];target={type:'rule',i};
       if(r.op==='<')hint=`Your ${SENS[r.sensor]} block uses less than (&lt;). It waits for the number to get SMALLER. When a storm comes, does the number go up or down?`;
       else if(s.storm)hint=`The ${s.id==='flash'?'flash':'boom'} was ${s[r.sensor]}. Is that bigger than your number, ${r.num}? Look at your detective numbers from Step 2.`;
       else hint=`The alarm rang for "${s.name}", but that is not a storm. That ${r.sensor} number was ${s[r.sensor]}. Should your trigger number be higher or lower?`;
@@ -477,17 +515,35 @@ $('runTest').onclick=()=>{
   }
   const allOk=rows.every(r=>r.ok);
   const noSound=prog.rules.every(r=>r.act==='icon');
-  let msg='';
-  if(allOk&&noSound)msg=`<p class="hint">Your alarm works, but it only shows a picture. The mission says a <b>sound</b> should play. What could you change?</p>`;
-  else if(allOk)msg=`<p class="say">Storm test passed! Your alarm warns us about lightning AND thunder. Go to Step 4 to make it real.</p>`;
-  else msg=`<p class="hint">${hint}</p>`;
-  out.innerHTML=`<ul style="list-style:none;padding:0;margin:12px 0">${list}</ul>${msg}`;
+  if(allOk&&noSound){hint='Your alarm works, but it only shows a picture. The mission says a <b>sound</b> should play. What could you change?';target={type:'rule',i:0}}
   const pass=allOk&&!noSound;
+  const result=pass?'Passed':rows.filter(r=>!r.ok).map(r=>(r.s.storm?'Missed: ':'False alarm: ')+r.s.name).join('; ')||'Works, but no sound';
   S.tests++;if(pass)S.passed=true;keep();clearTimeout(saveT);
-  send({program:progText(),result:pass?'Passed':rows.filter(r=>!r.ok).map(r=>(r.s.storm?'Missed: ':'False alarm: ')+r.s.name).join('; ')||'Works, but no sound'});
-  if(allOk&&!noSound)document.querySelectorAll('#steps button')[2].classList.add('done');
+  send({program:progText(),result,bug:bugIdea});
+  if(pass){
+    dbg.on=false;markBug();$('runTest').hidden=false;
+    out.innerHTML=`<ul class="tl">${list}</ul><p class="say">Storm test passed! Your alarm warns us about lightning AND thunder. Go to Step 4 to make it real.</p>${bugIdea?'<p class="tiny">Great debugging, engineers!</p>':''}`;
+    document.querySelectorAll('#steps button')[2].classList.add('done');
+    return;
+  }
+  dbg={on:true,prog:progText(),until:Date.now()+DEBUG_SECS*1000,target,result};
+  errUntil=Date.now()+2500;tone(220,140,.6,'sawtooth');
+  out.innerHTML=`<div class="bugbox">
+    <h4>Error! Bug found</h4>
+    <ul class="tl">${list}</ul>
+    <p class="hint">${hint}</p>
+    <p><b>Debug time.</b> Real engineers stop, think and fix. The yellow-outlined part is a good place to look.</p>
+    <label class="q" for="bugIdea">What do you think the bug is?</label>
+    <textarea class="open" id="bugIdea" placeholder="We think the bug is…"></textarea>
+    <ul class="dq"><li id="dq1"></li><li id="dq2"></li><li id="dq3"></li></ul>
+    <button class="btn main" id="retest" disabled>Test again</button>
+  </div>`;
+  $('bugIdea').addEventListener('input',checkDebug);
+  $('retest').onclick=()=>$('runTest').onclick();
+  $('runTest').hidden=true;
+  markBug();checkDebug();
+  out.scrollIntoView({behavior:'smooth',block:'nearest'});
 };
-
 /* blueprint */
 function pyCode(){
   const p=S.prog,body=[];
@@ -557,7 +613,7 @@ function load(g){
   prog=S.prog;
   document.querySelectorAll('[data-f]').forEach(el=>el.value=S[el.dataset.f]??'');
   document.querySelectorAll('[data-q=first] button').forEach(b=>b.classList.toggle('pick',b.textContent===S.choice));
-  $('sayFirst').textContent='';$('results').innerHTML='';
+  $('sayFirst').textContent='';dbg.on=false;$('runTest').hidden=false;$('results').innerHTML='';
   $('gname').textContent=g;$('gbar').hidden=false;say(API?'':'');
   drawProg();check2();
   $('gate').hidden=true;$('mission').hidden=false;$('steps').hidden=false;show(0);
