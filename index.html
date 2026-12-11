@@ -339,8 +339,11 @@ function say(t){$('saveSay').textContent=t}
 async function send(test){
   if(!API||!S.group)return false;
   say('Saving…');
-  try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'save',group:S.group,data:{...S,prog:undefined,program:progText()},test})});
-    const j=await r.json();if(!j.ok)throw 0;say('Saved ✓');return true}
+  try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'save',group:S.group,session:S.session,data:{...S,prog:undefined,session:undefined,program:progText()},test})});
+    const j=await r.json();if(!j.ok)throw 0;
+    if(j.reset){const g=S.group;try{localStorage.removeItem('storm_g_'+g.toLowerCase())}catch(e){}load(g);S.session=j.session;keep();return send()}
+    if(j.session&&S.session!==j.session){S.session=j.session;keep()}
+    say('Saved ✓');return true}
   catch(e){say('Not saved yet. Check the internet.');return false}
 }
 function changed(){keep();clearTimeout(saveT);if(API){say('Saving…');saveT=setTimeout(()=>send(),2000)}}
