@@ -47,8 +47,8 @@ label.q{display:block;font-weight:800;margin-top:14px}
 <header>
   <div class="wrap">
     <div class="ttop"><h1>Storm Alert!</h1><a class="tlink" href="teacher.html">Teacher login</a></div>
-    <p>Your mission: code a micro:bit that warns people when a storm is coming.</p>
-    <div class="gbar" id="gbar" hidden>Group: <b id="gname"></b> <span id="saveSay"></span> <button class="btn" id="switchG">Switch group</button></div>
+    <p>Your job: code a micro:bit to warn people when a storm comes.</p>
+    <div class="gbar" id="gbar" hidden>Team: <b id="gname"></b> <span id="saveSay"></span> <button class="btn" id="switchG">Change team</button></div>
     <nav class="steps" id="steps" aria-label="Mission steps"></nav>
   </div>
 </header>
@@ -79,11 +79,11 @@ a{color:var(--bolt)}
 <main class="wrap">
 <section id="gate" hidden>
   <div class="card">
-    <h2>Welcome, storm engineers!</h2>
-    <p>Type your group name. Use a team name, not your real names.</p>
-    <form id="gateForm"><label for="gIn" class="q">Group name</label>
+    <h2>Hi, storm engineers!</h2>
+    <p>Type your team name. Do not use your real names.</p>
+    <form id="gateForm"><label for="gIn" class="q">Team name</label>
     <input id="gIn" maxlength="30" autocomplete="off" required>
-    <button class="btn main" type="submit">Start the mission</button></form>
+    <button class="btn main" type="submit">Start</button></form>
     <p class="say" id="gateSay"></p>
   </div>
 </section>
@@ -91,54 +91,55 @@ a{color:var(--bolt)}
 
 <!-- STEP 1 -->
 <section class="step" id="s1">
-  <h2>Step 1: Think like a storm scientist</h2>
-  <p class="lead">A storm gives us two clues. First we see a bright <b>flash</b> of lightning. Then we hear a loud <b>boom</b> of thunder.</p>
+  <h2>Step 1: Think like a scientist</h2>
+  <p class="lead">A storm gives us two clues. We see a bright <b>flash</b>. That is lightning. We hear a loud <b>boom</b>. That is thunder.</p>
   <div class="card">
-    <h3>Quick think</h3>
-    <p>When lightning strikes far away, which clue reaches you first?</p>
+    <h3>Think about it</h3>
+    <p>The storm is far away. Which clue do you get first?</p>
     <div class="choices" data-q="first">
       <button data-a="flash">The flash</button>
       <button data-a="boom">The boom</button>
-      <button data-a="same">Both at the same time</button>
+      <button data-a="same">Both at once</button>
     </div>
     <p class="say" id="sayFirst" aria-live="polite"></p>
-    <label class="q" for="o_why">Explain your answer in your own words. Why do you think so?</label>
+    <label class="q" for="o_why">Why do you think so? Use your own words.</label>
     <textarea class="open" id="o_why" data-f="why"></textarea>
   </div>
   <div class="card">
-    <h3>Every alarm has 3 parts</h3>
+    <h3>An alarm has 3 parts</h3>
     <div class="flow">
-      <div style="background:var(--input)"><b>1. Sense</b>The micro:bit notices something (light or sound).</div>
-      <div style="background:var(--logic)"><b>2. Decide</b>Is it big enough to be a storm? <i>If</i> yes…</div>
-      <div style="background:var(--music)"><b>3. Warn</b>…play a sound so people know!</div>
+      <div style="background:var(--input)"><b>1. Notice</b>The micro:bit notices light or sound.</div>
+      <div style="background:var(--logic)"><b>2. Decide</b>Is it a storm? <i>If</i> yes…</div>
+      <div style="background:var(--music)"><b>3. Warn</b>…it plays a sound!</div>
     </div>
-    <label class="q" for="o_plan">Which part of the micro:bit do you think will sense the light? Why?</label>
+    <label class="q" for="o_plan">What part of the micro:bit can see light? Why do you think so?</label>
     <textarea class="open" id="o_plan" data-f="plan"></textarea>
   </div>
 </section>
 
 <!-- STEP 2 -->
 <section class="step" id="s2">
-  <h2>Step 2: Meet your sensors</h2>
-  <p class="lead">The micro:bit turns light and sound into <b>numbers</b>. Small number = dark or quiet. Big number = bright or loud. The numbers go from 0 to 255.</p>
+  <h2>Step 2: Meet the sensors</h2>
+  <p class="lead">A <b>sensor</b> notices things. The micro:bit turns light and sound into <b>numbers</b>.</p>
+  <p class="lead">Small number = dark or quiet.<br>Big number = bright or loud.</p>
   <div class="grid2">
     <div id="simSlot2"></div>
     <div>
       <div class="card">
         <h3>Be a number detective</h3>
-        <p>Tap the buttons under the micro:bit. Watch the numbers. Write down what you see.</p>
+        <p>Click the buttons under the micro:bit. Watch the numbers. Write them here.</p>
         <label class="num">Normal room light: <input type="number" min="0" max="255" id="n_room" data-f="room" inputmode="numeric"></label>
-        <label class="num">Lightning flash light: <input type="number" min="0" max="255" id="n_flash" data-f="flash" inputmode="numeric"></label>
-        <label class="num">Kids talking sound: <input type="number" min="0" max="255" id="n_talk" data-f="talk" inputmode="numeric"></label>
-        <label class="num">Thunder sound: <input type="number" min="0" max="255" id="n_boom" data-f="boom" inputmode="numeric"></label>
+        <label class="num">Lightning flash: <input type="number" min="0" max="255" id="n_flash" data-f="flash" inputmode="numeric"></label>
+        <label class="num">Kids talking: <input type="number" min="0" max="255" id="n_talk" data-f="talk" inputmode="numeric"></label>
+        <label class="num">Thunder boom: <input type="number" min="0" max="255" id="n_boom" data-f="boom" inputmode="numeric"></label>
         <p class="say" id="sayDetect" aria-live="polite"></p>
-        <label class="q" for="o_notice">What do you notice about the numbers? How are storm numbers different from normal numbers?</label>
+        <label class="q" for="o_notice">What do you notice? How are storm numbers different?</label>
         <textarea class="open" id="o_notice" data-f="noticed"></textarea>
       </div>
       <div class="card">
         <h3>Real micro:bit detective</h3>
-        <p>Your classroom has its own numbers! In MakeCode, make your micro:bit <b>show the light level number</b> over and over. Then try a flashlight. Do the same for sound.</p>
-        <p class="hint">Look in <b style="color:#6fb6ff">Basic</b> for a block that shows a number. Look in <b style="color:#ff6cff">Input</b> for light level and sound level.</p>
+        <p>Your room has its own numbers! Use MakeCode. Make the micro:bit <b>show the light number</b> again and again. Shine a flashlight on it. Then try sound.</p>
+        <p class="hint">Find <b>show number</b> in <b style="color:#6fb6ff">Basic</b>. Find <b>light level</b> and <b>sound level</b> in <b style="color:#ff6cff">Input</b>.</p>
       </div>
     </div>
   </div>
@@ -166,20 +167,20 @@ ul.dq li.ok{color:var(--good)}
 .del{background:transparent;border:2px solid #fff;color:#fff;border-radius:16px;min-height:36px;padding:0 10px;font-weight:800}
 </style>
 <section class="step" id="s3">
-  <h2>Step 3: Build your alarm</h2>
-  <p class="lead">Fill in every yellow box. Then test your alarm on the micro:bit. If something goes wrong, read the hint and try again. Engineers fix things all the time!</p>
+  <h2>Step 3: Build and test</h2>
+  <p class="lead">Fill in every yellow box. Then test your alarm. Did it go wrong? Read the hint and fix it. Engineers fix things all the time!</p>
   <div class="grid2">
     <div>
       <div class="prog" id="prog"></div>
       <div class="addrow">
-        <button class="btn" id="addRule">+ Add another "if" block</button>
+        <button class="btn" id="addRule">+ Add one more "if" block</button>
       </div>
       <div class="card">
         <h3>Storm test</h3>
-        <p>Press the button to test your alarm in 5 kinds of weather.</p>
+        <p>Click to test your alarm in 5 kinds of weather.</p>
         <button class="btn main" id="runTest">Run the storm test</button>
         <div id="results" aria-live="polite"></div>
-        <label class="q" for="o_fix">What did you change after a test? Why did you change it?</label>
+        <label class="q" for="o_fix">What did you change? Why?</label>
         <textarea class="open" id="o_fix" data-f="fixes"></textarea>
       </div>
     </div>
@@ -199,21 +200,22 @@ details.code pre{background:var(--bg);border-radius:10px;padding:12px;overflow-x
 </style>
 <section class="step" id="s4">
   <h2>Step 4: Make it real</h2>
-  <p class="lead">Time to put <b>your</b> alarm on a real micro:bit. Your teacher will tell you which way to do it.</p>
+  <p class="lead">Put <b>your</b> alarm on a real micro:bit! Your teacher will tell you which way to use.</p>
   <div class="card">
     <h3>Way 1: Download your alarm</h3>
-    <p>This sends the exact alarm you built and tested in Step 3 to your micro:bit.</p>
+    <p>This puts the alarm you built in Step 3 on your micro:bit.</p>
     <ol class="do">
-      <li>Plug the micro:bit into the computer with the USB cable.</li>
-      <li>Click the button. A file will download.</li>
-      <li>Open your Downloads. Drag the file onto the <b>MICROBIT</b> drive.</li>
-      <li>Wait for the light on the back to stop blinking. Then test it with a flashlight and a loud clap!</li>
+      <li>Plug the micro:bit into the computer.</li>
+      <li>Click the yellow button. A file will save.</li>
+      <li>Open <b>Downloads</b>. Drag the file onto <b>MICROBIT</b>.</li>
+      <li>Wait for the light on the back to stop blinking.</li>
+      <li>Test it! Shine a flashlight. Clap loud!</li>
     </ol>
     <div class="addrow"><button class="btn main" id="dl">Download to my micro:bit</button><span class="say" id="dlSay" aria-live="polite"></span></div>
-    <details class="code"><summary>See your alarm written as code</summary><pre id="py"></pre><p class="tiny">This is the same alarm written in a coding language called Python.</p></details>
+    <details class="code"><summary>See your alarm as typed code</summary><pre id="py"></pre><p class="tiny">This is your same alarm. It is written in a code language called Python.</p></details>
   </div>
-  <h3 style="font-size:26px;margin-top:26px">Way 2: Builder challenge in MakeCode</h3>
-  <p>Build it yourself, block by block. Here is the plan you made. Use it like a map.</p>
+  <h3 style="font-size:26px;margin-top:26px">Way 2: Build it in MakeCode</h3>
+  <p>Build it yourself, one block at a time. Here is your plan. Use it like a map.</p>
   <div class="grid2">
     <div>
       <div class="prog" id="blueprint"></div>
@@ -222,24 +224,25 @@ details.code pre{background:var(--bg);border-radius:10px;padding:12px;overflow-x
     <div class="card">
       <h3>Where are the blocks?</h3>
       <ul class="where">
-        <li><span class="tag" style="background:var(--basic)">Basic</span> forever, on start, show icon, pause</li>
-        <li><span class="tag" style="background:var(--logic)">Logic</span> if…then, and the compare block. In MakeCode it shows symbols: &gt; means greater than, &lt; means less than.</li>
+        <li><span class="tag" style="background:var(--basic)">Basic</span> forever, on start, show icon</li>
+        <li><span class="tag" style="background:var(--logic)">Logic</span> if then, and the compare block</li>
         <li><span class="tag" style="background:var(--input)">Input</span> light level, sound level</li>
         <li><span class="tag" style="background:var(--music)">Music</span> play tone, play sound</li>
       </ul>
-      <p><a href="https://makecode.microbit.org/" target="_blank" rel="noopener">Open MakeCode for micro:bit</a> and click <b>New Project</b>.</p>
+      <p class="hint">MakeCode uses signs.<br><b>&gt;</b> means greater than.<br><b>&lt;</b> means less than.</p>
+      <p><a href="https://makecode.microbit.org/" target="_blank" rel="noopener">Open MakeCode</a>. Click <b>New Project</b>.</p>
     </div>
   </div>
   <div class="card">
-    <h3>Send your MakeCode alarm to your micro:bit</h3>
+    <h3>Put your MakeCode alarm on the micro:bit</h3>
     <ol class="do">
-      <li>Plug the micro:bit into the computer with the USB cable.</li>
+      <li>Plug the micro:bit into the computer.</li>
       <li>Click the purple <b>Download</b> button in MakeCode.</li>
-      <li>If MakeCode asks to connect, follow the steps and pick your micro:bit. If a file downloads instead, drag it onto the <b>MICROBIT</b> drive.</li>
+      <li>Does it ask to connect? Follow the steps. Did a file save? Drag it onto <b>MICROBIT</b>.</li>
       <li>Wait for the light on the back to stop blinking.</li>
-      <li>Test it! Shine a flashlight. Clap loudly. Does your alarm work? Do your trigger numbers need to change for your real room?</li>
+      <li>Test it! Shine a flashlight. Clap loud! Does it work? Do your numbers need to change?</li>
     </ol>
-    <label class="q" for="o_real">What happened when you tested the real micro:bit? Did you have to change anything?</label>
+    <label class="q" for="o_real">What happened on the real micro:bit? Did you change anything?</label>
     <textarea class="open" id="o_real" data-f="real"></textarea>
   </div>
 </section>
@@ -252,11 +255,11 @@ details.code pre{background:var(--bg);border-radius:10px;padding:12px;overflow-x
 </style>
 <section class="step" id="s5">
   <h2>Step 5: Explain your alarm</h2>
-  <p class="lead">A real engineer can explain how their invention works. Answer in your own words.</p>
+  <p class="lead">Engineers can tell how their invention works. Use your own words.</p>
   <div class="card refl">
-    <label for="r_1">Why did you pick your trigger numbers?</label>
+    <label for="r_1">Why did you pick your numbers?</label>
     <textarea id="r_1" data-f="r1"></textarea>
-    <label for="r_3">Why does the "if" block need to be inside "forever"?</label>
+    <label for="r_3">Why does "if" go inside "forever"?</label>
     <textarea id="r_3" data-f="r3"></textarea>
     <label for="r_4">Who could your alarm help? How?</label>
     <textarea id="r_4" data-f="r4"></textarea>
@@ -268,29 +271,10 @@ details.code pre{background:var(--bg);border-radius:10px;padding:12px;overflow-x
 
 <div class="nav" id="navBar">
   <button class="btn" id="back">Back</button>
-  <button class="btn main" id="next">Next step</button>
+  <button class="btn main" id="next">Next</button>
 </div>
 
-<style>
-details.teach{margin-top:30px;background:var(--panel);border-radius:16px;padding:14px 18px}
-details.teach summary{font-weight:800;cursor:pointer;min-height:32px}
-details.teach li{margin:6px 0}
-</style>
 </div>
-<details class="teach">
-  <summary>Teacher notes</summary>
-  <ul>
-    <li><b>Download button:</b> it builds a MicroPython file from the group's own tested blocks. It only unlocks after the group passes the storm test. Students drag the file onto the MICROBIT drive. Way 2 (rebuild in MakeCode) is the deeper option if you have time.</li>
-    <li><b>Hardware:</b> the sound sensor and built-in speaker need a <b>micro:bit V2</b> (it has a gold notch logo and a microphone light). A V1 can still sense light, but it needs headphones or a buzzer on pin 0 to make sound.</li>
-    <li><b>Numbers in this page are pretend.</b> Real rooms differ. Step 2's "Real micro:bit detective" task is where students find their own room's numbers before they pick triggers.</li>
-    <li><b>Light sensing uses the LED screen.</b> If an icon stays on, light readings change. A "clear screen" or "pause" block after the alarm helps.</li>
-    <li><b>The alarm may hear itself.</b> On a V2 the speaker can set off the sound sensor and the alarm keeps going. Let students find this, then ask what they could add (a pause, or a higher number).</li>
-    <li><b>Hints, not answers:</b> the storm test only says what went wrong and asks a question. Students choose every block and number themselves.</li>
-    <li><b>Debug time:</b> after a failed test, the button locks. To test again, a group must wait 20 seconds, write what they think the bug is, and change their code. Their bug ideas show up on the teacher page.</li>
-    <li><b>Saving:</b> answers save to your Google Sheet as students type (every few seconds), each storm test is logged, and "Send to my teacher" saves right away. View it all on the teacher page.</li>
-    <li>Same group name = same row. Add a class letter if two classes might pick the same name (for example "P3 Thunder Cats").</li>
-  </ul>
-</details>
 </main>
 
 <!-- Simulator (moved between steps by script) -->
@@ -321,7 +305,7 @@ details.teach li{margin:6px 0}
       <div class="meter"><label for="soundR"><span>Sound level</span><span id="soundV">30</span></label><input type="range" id="soundR" min="0" max="255" value="30"></div>
     </div>
     <div class="scen" id="scen"></div>
-    <p class="tiny">These are pretend numbers. Your real classroom will be a little different.</p>
+    <p class="tiny">These are pretend numbers. Your real room will be a little different.</p>
   </div>
 </div>
 
@@ -344,12 +328,12 @@ async function send(test){
     if(j.reset){const g=S.group;try{localStorage.removeItem('storm_g_'+g.toLowerCase())}catch(e){}load(g);S.session=j.session;keep();return send()}
     if(j.session&&S.session!==j.session){S.session=j.session;keep()}
     say('Saved ✓');return true}
-  catch(e){say('Not saved yet. Check the internet.');return false}
+  catch(e){say('Not saved yet. Keep working.');return false}
 }
 function changed(){keep();clearTimeout(saveT);if(API){say('Saving…');saveT=setTimeout(()=>send(),2000)}}
 
 /* ---------- steps ---------- */
-const names=['1. Think','2. Sensors','3. Build & test','4. Make it real','5. Explain'];
+const names=['1. Think','2. Sensors','3. Build and test','4. Make it real','5. Explain'];
 let cur=0;
 $('steps').innerHTML=names.map((n,i)=>`<button data-i="${i}">${n}</button>`).join('');
 function show(i){
@@ -374,15 +358,15 @@ document.querySelector('[data-q=first]').addEventListener('click',e=>{
   b.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('pick',x===b));
   S.choice=b.textContent;changed();
   $('sayFirst').textContent=b.dataset.a==='flash'
-    ?'Yes! Light moves much faster than sound. That is why we see the flash first.'
-    :'Think about a storm far away. Do you usually see something before you hear something? Try again.';
+    ?'Yes! Light is much faster than sound. So we see the flash first.'
+    :'Think about a storm far away. Do you see it or hear it first? Try again.';
 });
 
 /* ---------- simulator ---------- */
 const SCEN=[
   {id:'sunny',name:'Normal room',light:60,sound:30,storm:false},
   {id:'talk',name:'Kids talking',light:60,sound:90,storm:false},
-  {id:'dark',name:'Lights turned off',light:5,sound:30,storm:false},
+  {id:'dark',name:'Lights off',light:5,sound:30,storm:false},
   {id:'flash',name:'Lightning flash',light:230,sound:30,storm:true},
   {id:'boom',name:'Thunder boom',light:60,sound:200,storm:true}
 ];
@@ -488,8 +472,8 @@ function checkDebug(){
   const changed=progText()!==dbg.prog;
   const set=(id,ok,txt)=>{const el=$(id);if(el){el.className=ok?'ok':'';el.textContent=(ok?'✓ ':'○ ')+txt}};
   set('dq1',left===0,left?`Think time: ${left} seconds`:'Think time is done');
-  set('dq2',idea,'Write what you think the bug is');
-  set('dq3',changed,'Change something in your code');
+  set('dq2',idea,'Write your bug idea');
+  set('dq3',changed,'Change your code');
   $('retest').disabled=!(left===0&&idea&&changed);
 }
 setInterval(checkDebug,500);
@@ -501,10 +485,10 @@ function grade(){
 }
 function bugBox(list,hint){
   $('results').innerHTML=`<div class="bugbox">
-    <h4>Error! Bug found</h4>
+    <h4>Uh oh! A bug!</h4>
     <ul class="tl">${list}</ul>
     <p class="hint">${hint}</p>
-    <p><b>Debug time.</b> Real engineers stop, think and fix. The yellow-outlined part is a good place to look.</p>
+    <p><b>Fix-it time.</b> Stop. Think. Fix. Look at the part with the blinking yellow line.</p>
     <label class="q" for="bugIdea">What do you think the bug is?</label>
     <textarea class="open" id="bugIdea" placeholder="We think the bug is…"></textarea>
     <ul class="dq"><li id="dq1"></li><li id="dq2"></li><li id="dq3"></li></ul>
@@ -519,36 +503,36 @@ function bugBox(list,hint){
 $('runTest').onclick=()=>{
   audioCtx();
   const out=$('results');
-  if(!prog.loop||!prog.rules.every(ready)){out.innerHTML=`<p class="hint">Some yellow boxes are still empty. Fill in every box first.</p>`;return}
+  if(!prog.loop||!prog.rules.every(ready)){out.innerHTML=`<p class="hint">Some yellow boxes are empty. Fill them all in first.</p>`;return}
   const bugIdea=dbg.on?($('bugIdea')?.value||'').trim():'';
   const {rows,allOk,noSound,pass}=grade();
   const list=rows.map(r=>`<li>${r.ok?'<span style="color:var(--good)">✓</span>':'<span style="color:var(--bad)">✗</span>'} ${r.s.name}: alarm ${r.got?'rang':'stayed quiet'}</li>`).join('');
   let hint='',target=null;
   const bad=rows.find(r=>!r.ok);
   const sens=new Set(prog.rules.map(r=>r.sensor));
-  if(prog.loop==='start'){hint='Your micro:bit only checked one time, right when it turned on. Storms can come at any time. Which block keeps checking over and over?';target={type:'loop'}}
+  if(prog.loop==='start'){hint='Your micro:bit checked only one time, when it turned on. A storm can come any time. Which block checks again and again?';target={type:'loop'}}
   else if(bad){
     const s=bad.s;
     if(s.storm&&!(sens.has(s.id==='flash'?'light':'sound'))){
       const w=s.id==='flash'?'light':'sound';
-      if(prog.rules.length<2){hint=`The ${s.id==='flash'?'lightning':'thunder'} sneaked past! Your alarm is not watching ${w} yet. What could you add?`;target={type:'add'}}
-      else{hint=`The ${s.id==='flash'?'lightning':'thunder'} sneaked past! Both of your if blocks watch the same thing. Which one should watch ${w} instead?`;target={type:'rule',i:1}}
+      if(prog.rules.length<2){hint=`The ${s.id==='flash'?'lightning':'thunder'} sneaked past! Your alarm does not check ${w} yet. What could you add?`;target={type:'add'}}
+      else{hint=`The ${s.id==='flash'?'lightning':'thunder'} sneaked past! Both "if" blocks check the same thing. Which one should check ${w}?`;target={type:'rule',i:1}}
     }
     else{
       const need=(s.id==='flash'||s.id==='dark')?'light':'sound';
       const i=Math.max(0,prog.rules.findIndex(x=>s.storm?x.sensor===need:fires(x,s)));const r=prog.rules[i];target={type:'rule',i};
-      if(r.op==='<')hint=`Your ${SENS[r.sensor]} block uses less than (&lt;). It waits for the number to get SMALLER. When a storm comes, does the number go up or down?`;
-      else if(s.storm)hint=`The ${s.id==='flash'?'flash':'boom'} was ${s[r.sensor]}. Is that bigger than your number, ${r.num}? Look at your detective numbers from Step 2.`;
-      else hint=`The alarm rang for "${s.name}", but that is not a storm. That ${r.sensor} number was ${s[r.sensor]}. Should your trigger number be higher or lower?`;
+      if(r.op==='<')hint=`Your ${SENS[r.sensor]} block uses <b>less than</b>. It waits for the number to get SMALLER. In a storm, does the number go up or down?`;
+      else if(s.storm)hint=`The ${s.id==='flash'?'flash':'boom'} was ${s[r.sensor]}. Is ${s[r.sensor]} greater than your number, ${r.num}? Look at your numbers from Step 2.`;
+      else hint=`The alarm rang for "${s.name}". That is not a storm! The ${r.sensor} number was ${s[r.sensor]}. Should your number be bigger or smaller?`;
     }
   }
-  if(allOk&&noSound){hint='Your alarm works, but it only shows a picture. The mission says a <b>sound</b> should play. What could you change?';target={type:'rule',i:0}}
+  if(allOk&&noSound){hint='Your alarm works. But it only shows a picture. It needs to make a <b>sound</b>. What could you change?';target={type:'rule',i:0}}
   const result=pass?'Passed':rows.filter(r=>!r.ok).map(r=>(r.s.storm?'Missed: ':'False alarm: ')+r.s.name).join('; ')||'Works, but no sound';
   S.tests++;if(pass)S.passed=true;keep();clearTimeout(saveT);
   send({program:progText(),result,bug:bugIdea});
   if(pass){
     dbg={on:false};S.dbg=null;keep();markBug();$('runTest').hidden=false;
-    out.innerHTML=`<ul class="tl">${list}</ul><p class="say">Storm test passed! Your alarm warns us about lightning AND thunder. Go to Step 4 to make it real.</p>${bugIdea?'<p class="tiny">Great debugging, engineers!</p>':''}`;
+    out.innerHTML=`<ul class="tl">${list}</ul><p class="say">You passed! Your alarm warns us about lightning AND thunder. Go to Step 4.</p>${bugIdea?'<p class="tiny">Great job fixing your bug!</p>':''}`;
     document.querySelectorAll('#steps button')[2].classList.add('done');
     return;
   }
@@ -585,24 +569,24 @@ $('dl').onclick=async()=>{
   const m=$('dlSay');
   if(!(S.prog.loop&&S.prog.rules.every(ready))){m.textContent='Finish your alarm in Step 3 first.';return}
   if(!S.passed){m.textContent='Pass the storm test in Step 3 first. Then come back!';return}
-  if(!grade().pass){m.textContent='Your alarm changed since it passed, and now it has a bug. Go back to Step 3 and run the storm test again.';return}
-  if(!window.MbFs){m.textContent='Still loading. Try again in a few seconds.';return}
-  m.textContent='Building your file…';$('dl').disabled=true;
+  if(!grade().pass){m.textContent='You changed your alarm. Now it has a bug. Go to Step 3 and test again.';return}
+  if(!window.MbFs){m.textContent='Still loading. Wait a little. Then try again.';return}
+  m.textContent='Making your file…';$('dl').disabled=true;
   try{
     const [v1,v2]=await firmware();
     const fs=new MbFs.MicropythonFsHex([{hex:v1,boardId:MbFs.microbitBoardId.V1},{hex:v2,boardId:MbFs.microbitBoardId.V2}]);
     fs.write('main.py',pyCode());
     const name='storm-alert-'+S.group.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.hex';
     await saveFile(name,fs.getUniversalHex());
-    m.textContent='Done! Now drag '+name+' onto the MICROBIT drive.';
-  }catch(e){m.textContent='Something went wrong. Check the internet and try again.'}
+    m.textContent='Done! Now drag '+name+' onto MICROBIT.';
+  }catch(e){m.textContent='Oops. That did not work. Try again. Then ask your teacher.'}
   $('dl').disabled=false;
 };
 function drawBlueprint(){
   $('blueprint').innerHTML=progHTML(true);
   $('py').textContent=pyCode();
   const done=prog.loop&&prog.rules.every(ready);
-  $('bpSay').textContent=done?'':'Your plan has empty spots. Go back to Step 3 and finish it first.';
+  $('bpSay').textContent=done?'':'Your plan has empty boxes. Go to Step 3 and finish it.';
 }
 
 /* step 2 notes */
@@ -610,7 +594,7 @@ function check2(){
   const v=id=>$(id).value===''?null:+$(id).value;
   const r=v('n_room'),f=v('n_flash'),t=v('n_talk'),b=v('n_boom');
   let m='';
-  if(r!==null&&f!==null)m=f>r?`The flash is ${f-r} bigger than the room. Your trigger number could live somewhere in that gap.`:'Hmm, the flash should be brighter than the room. Check your numbers again.';
+  if(r!==null&&f!==null)m=f>r?`The flash is ${f-r} more than the room. Your alarm number can go in between.`:'Hmm. The flash should be a bigger number than the room. Check again.';
   if(t!==null&&b!==null)m+=(m?' ':'')+(b>t?'Thunder is louder than talking. Good detective work!':'Thunder should be louder than talking. Check again.');
   $('sayDetect').textContent=m;
 }
@@ -619,8 +603,8 @@ check2();
 /* step 5 */
 document.querySelectorAll('[data-f]').forEach(el=>el.addEventListener('input',()=>{S[el.dataset.f]=el.value;changed();if(el.type==='number')check2()}));
 $('sendT').onclick=async()=>{keep();clearTimeout(saveT);
-  if(!API){$('sendSay').textContent='Saving is not set up yet. Tell your teacher.';return}
-  $('sendSay').textContent='Sending…';$('sendSay').textContent=await send()?'Sent! Great work, engineers.':'It did not send. Check the internet and try again.'};
+  if(!API){$('sendSay').textContent='This is not ready yet. Tell your teacher.';return}
+  $('sendSay').textContent='Sending…';$('sendSay').textContent=await send()?'Sent! Great work, engineers!':'It did not send. Try again. Then ask your teacher.'};
 
 /* group gate */
 function load(g){
@@ -637,7 +621,7 @@ function load(g){
 function gate(){$('gate').hidden=false;$('mission').hidden=true;$('gbar').hidden=true;$('steps').hidden=true;$('gIn').value='';$('gIn').focus()}
 $('gateForm').addEventListener('submit',e=>{e.preventDefault();
   const g=$('gIn').value.replace(/[^A-Za-z0-9 _-]/g,'').replace(/\s+/g,' ').trim().slice(0,30);
-  if(g.length<2){$('gateSay').textContent='Type a group name with at least 2 letters.';return}
+  if(g.length<2){$('gateSay').textContent='Type a longer team name.';return}
   load(g);changed()});
 $('switchG').onclick=()=>{keep();clearTimeout(saveT);if(API&&S.group)send();gate()};
 gate();

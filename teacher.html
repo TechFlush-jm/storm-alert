@@ -56,6 +56,9 @@ details.g summary{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1.
 .tests{grid-column:1/-1}
 .tests li{margin:4px 0}
 .muted{color:var(--soft)}
+details.notes{background:var(--panel);border-radius:14px;padding:4px 18px;margin-top:24px}
+details.notes summary{font-weight:800;font-size:18px;cursor:pointer;min-height:44px;display:flex;align-items:center}
+details.notes li{margin:8px 0;max-width:75ch}
 .acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .btn.danger{border-color:var(--bad);color:var(--bad)}
@@ -88,6 +91,22 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
       <div><b id="fDone">0</b>reached Step 5</div>
     </div>
     <div id="list"></div>
+
+    <details class="notes">
+      <summary>Teacher notes</summary>
+      <ul>
+        <li><b>Hints, not answers.</b> The storm test only says what went wrong and asks a question. Students choose every block and number themselves.</li>
+        <li><b>Fix-it time.</b> After a failed test, the button locks. To test again, a group must wait 20 seconds, write what they think the bug is, and change their code. Refreshing the page does not skip it. Their bug ideas show in each group's test history above.</li>
+        <li><b>Download button (Step 4, Way 1).</b> It builds a file from the group's own tested blocks and only works when their current code passes the storm test. Students drag the file onto the MICROBIT drive. Way 2 (rebuild in MakeCode) is the deeper option if you have time.</li>
+        <li><b>Use micro:bit V2.</b> The sound sensor and speaker need a V2 (it has a microphone light on the front). A V1 can sense light but needs headphones or a buzzer on pin 0 for sound.</li>
+        <li><b>The numbers are pretend.</b> Real rooms differ. Step 2's "Real micro:bit detective" is where groups measure their own room before picking numbers. A good number sits between "normal" and "storm."</li>
+        <li><b>Light sensing uses the LED screen.</b> If an icon stays lit, light readings change. A "clear screen" or "pause" block after the alarm helps.</li>
+        <li><b>The alarm may hear itself.</b> On a V2 the speaker can set off the sound sensor so the alarm keeps going. Let students find it, then ask what they could add (a pause, or a higher number).</li>
+        <li><b>Saving.</b> Answers save to your Google Sheet every few seconds while students type. Every storm test is logged. "Send to my teacher" saves right away.</li>
+        <li><b>One Chromebook per team.</b> The same team name on two Chromebooks will save over each other. If two classes might pick the same name, add the class period (for example "P3 Thunder Cats").</li>
+        <li><b>New class?</b> Click <b>Start new session</b> above. It clears the teacher page (a backup tab is saved in the sheet) and resets students' Chromebooks the next time they save.</li>
+      </ul>
+    </details>
   </section>
 
   <div id="modal" hidden>
@@ -137,7 +156,7 @@ function render(d){
   $('fTests').textContent=d.tests.length;
   $('fDone').textContent=rows.filter(r=>+r['Furthest step']>=5).length;
   $('when').textContent='Updated '+new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})+' · refreshes every 30 seconds';
-  if(!rows.length){$('list').innerHTML='<p class="muted">No groups yet. Data shows up here once students type a group name.</p>';return}
+  if(!rows.length){$('list').innerHTML='<p class="muted">No groups yet. Data shows up here once students type a team name.</p>';return}
   const skip=new Set(['Group','Last update','Furthest step','Storm tests run','Passed storm test']);
   $('list').innerHTML=rows.map(r=>{
     const g=r.Group,step=+r['Furthest step']||1,pass=r['Passed storm test']==='Yes';
