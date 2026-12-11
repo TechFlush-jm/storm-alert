@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Storm Alert teacher directions</title>
+<meta name="claude:search" content="Teacher directions for the Storm Alert micro:bit coding mission: how to run a class step by step, what each tab in the Google Sheet holds, what is safe to delete, and classroom tips. Dark stormy page with yellow accents.">
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#151a33;--panel:#232a52;--panel2:#2e3768;--ink:#f3f5ff;--soft:#b9c0e6;--bolt:#ffd23f;--good:#4ade80;--bad:#ff7a7a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0 0 .4em}
+a{color:var(--bolt)}
+:focus-visible{outline:3px solid var(--bolt);outline-offset:2px}
+.wrap{max-width:900px;margin:0 auto;padding:0 18px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:linear-gradient(180deg,#0d1126,#1b2147);padding:22px 0 18px;border-bottom:4px solid var(--bolt)}
+header h1{font-size:clamp(30px,5vw,46px);color:var(--bolt)}
+header p{margin:0;color:var(--soft)}
+.back{display:inline-block;margin-bottom:8px;font-weight:800;color:var(--soft)}
+.jump{display:flex;gap:8px;overflow-x:auto;margin-top:14px;padding-bottom:4px}
+.jump a{flex:none;min-height:40px;display:inline-flex;align-items:center;padding:4px 14px;border-radius:20px;background:var(--panel);color:var(--ink);text-decoration:none;font-weight:800;font-size:15px}
+</style>
+<header><div class="wrap">
+  <a class="back" href="teacher.html">← Back to the teacher page</a>
+  <h1>Teacher directions</h1>
+  <p>How to run Storm Alert with your class.</p>
+  <nav class="jump" aria-label="Sections"><a href="#steps">Each class</a><a href="#sheet">The Google Sheet</a><a href="#delete">Deleting</a><a href="#tips">Classroom tips</a></nav>
+</div></header>
+
+<style>
+main{padding:24px 0 48px}
+section{margin:0 0 30px;scroll-margin-top:16px}
+section h2{font-size:30px;color:var(--bolt);border-bottom:3px solid var(--bolt);padding-bottom:6px}
+ol.steps{list-style:none;padding:0;margin:0;display:grid;gap:10px;counter-reset:s}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:48px minmax(0,1fr);gap:14px;align-items:center;background:var(--panel);border-radius:14px;padding:12px 16px}
+ol.steps li::before{content:counter(s);display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--bolt);color:#1a1a1a;font-family:"Baloo 2";font-size:24px;font-weight:800}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px;margin-top:12px}
+.links div{background:var(--panel2);border-radius:12px;padding:12px 14px}
+.links b{display:block}
+.tabs{display:grid;gap:8px}
+.tabs div{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,2fr) minmax(0,1.3fr);gap:12px;background:var(--panel);border-radius:12px;padding:12px 14px;align-items:center}
+.tabs .hd{background:transparent;color:var(--soft);font-weight:800;padding-block:0}
+.tabs b{font-weight:800}
+.live{color:var(--good);font-weight:800}.snap{color:var(--soft);font-weight:800}
+@media(max-width:620px){.tabs div{grid-template-columns:1fr}.tabs .hd{display:none}}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.box{background:var(--panel);border-radius:14px;padding:14px 16px;border-left:6px solid var(--soft)}
+.box.ok{border-color:var(--good)}.box.no{border-color:var(--bad)}
+.box h3{margin:0 0 6px;font-size:19px}
+.box.ok h3{color:var(--good)}.box.no h3{color:var(--bad)}
+.box p,.box ul{margin:6px 0}
+ul.tips{padding:0;list-style:none;display:grid;gap:10px}
+ul.tips li{background:var(--panel);border-radius:12px;padding:12px 16px}
+ul.tips b{color:var(--bolt)}
+</style>
+<main class="wrap">
+
+<section id="steps">
+  <h2>Each class, step by step</h2>
+  <ol class="steps">
+    <li><span>Open the <a href="teacher.html">teacher page</a> and log in.</span></li>
+    <li><span>Give students the student page. Each team types a team name, not real names.</span></li>
+    <li><span>Watch progress on the teacher page. It refreshes every 30 seconds. Click a team to see their answers, code and bug ideas.</span></li>
+    <li><span>When class ends, click <b>Start new session</b>. Leave <b>"Save a backup copy"</b> checked.</span></li>
+    <li><span>That class is saved in the Google Sheet. The teacher page is now empty and ready for the next class.</span></li>
+  </ol>
+  <div class="links">
+    <div><b>Student page</b><a href="https://techflush-jm.github.io/storm-alert/">techflush-jm.github.io/storm-alert</a></div>
+    <div><b>Teacher page</b><a href="teacher.html">techflush-jm.github.io/storm-alert/teacher.html</a></div>
+  </div>
+</section>
+
+<section id="sheet">
+  <h2>The Google Sheet</h2>
+  <p>Student work saves to the sheet by itself. You don't need to type anything there. Open it with the <b>Open Google Sheet</b> button on the teacher page.</p>
+  <div class="tabs">
+    <div class="hd"><span>Tab</span><span>What's in it</span><span>Does it change?</span></div>
+    <div><b>Start here</b><span>These directions, inside the sheet.</span><span class="snap">No</span></div>
+    <div><b>Groups</b><span>One row per team: answers, numbers, code and progress.</span><span class="live">Live. Updates every few seconds.</span></div>
+    <div><b>Storm tests</b><span>Every storm test: the code, what happened and the bug idea.</span><span class="live">Live. A new row each test.</span></div>
+    <div><b>Groups (saved date time)</b><span>A past class. Made when you click Start new session.</span><span class="snap">Never. It's a snapshot.</span></div>
+    <div><b>Storm tests (saved date time)</b><span>That same past class's storm tests.</span><span class="snap">Never. It's a snapshot.</span></div>
+  </div>
+</section>
+
+<section id="delete">
+  <h2>Deleting</h2>
+  <div class="two">
+    <div class="box ok"><h3>Safe to delete</h3><p>Any "(saved …)" tab you don't need. Delete the Groups and Storm tests tabs with the same date and time together. Right-click the tab, then Delete.</p></div>
+    <div class="box no"><h3>Do not delete</h3><p>The whole Google Sheet, or the script under Extensions → Apps Script. The website saves through them.</p></div>
+    <div class="box"><h3>Clearing a class</h3><p>Use <b>Start new session</b> instead of deleting rows. It also resets students' Chromebooks so old answers don't come back.</p></div>
+    <div class="box"><h3>Made a mistake?</h3><p>In the sheet, go to File → Version history → See version history to bring back an older copy.</p></div>
+  </div>
+</section>
+
+<section id="tips">
+  <h2>Classroom tips</h2>
+  <ul class="tips">
+    <li><b>Hints, not answers.</b> The storm test only says what went wrong and asks a question. Students choose every block and number themselves.</li>
+    <li><b>Fix-it time.</b> After a failed test, the button locks. To test again, a team must wait 20 seconds, write their bug idea and change their code. Refreshing doesn't skip it. Bug ideas show in each team's test history.</li>
+    <li><b>Download button.</b> Step 4, Way 1 builds a file from the team's own code. It only works when their code passes the storm test right now. Students drag the file onto the MICROBIT drive. Way 2 (rebuild in MakeCode) goes deeper if you have time.</li>
+    <li><b>Use micro:bit V2.</b> The sound sensor and speaker need a V2. A V1 can sense light but needs headphones or a buzzer on pin 0 for sound.</li>
+    <li><b>The numbers are pretend.</b> Real rooms differ. In Step 2, teams measure their own room. A good number sits between "normal" and "storm."</li>
+    <li><b>Light sensing uses the LED screen.</b> If an icon stays lit, light readings change. A clear screen or pause block after the alarm helps.</li>
+    <li><b>The alarm may hear itself.</b> A V2's speaker can set off its own sound sensor. Let students find it, then ask what they could add.</li>
+    <li><b>One Chromebook per team.</b> The same team name on two Chromebooks will save over each other. If two classes might pick the same name, add the class period, like "P3 Thunder Cats."</li>
+    <li><b>Changing the password.</b> In the sheet, open Extensions → Apps Script. Change the word on the PASSWORD line and save. Then Deploy → Manage deployments → Edit (pencil) → Version: New version → Deploy.</li>
+  </ul>
+</section>
+
+</main>
+</body>
+</html>
