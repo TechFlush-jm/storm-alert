@@ -66,6 +66,9 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .btn.danger.solid{background:var(--bad);color:#2a0606}
 #modal{position:fixed;inset:0;background:#0009;display:grid;place-items:center;padding:16px;z-index:9}
 #modal .box{background:var(--panel);border-radius:16px;padding:20px;max-width:480px;width:100%;border:3px solid var(--bad)}
+.warn{background:#3a1414;border:2px solid var(--bad);border-radius:12px;padding:12px 14px;margin:10px 0;line-height:1.5}
+.warn b:first-child{color:#ffb0b0}
+#mYes:disabled{opacity:.45;cursor:not-allowed}
 .chk{display:flex;gap:10px;align-items:center;font-weight:700;margin:12px 0}
 .chk input{width:22px;height:22px;accent-color:var(--bolt)}
 [hidden]{display:none!important}
@@ -105,7 +108,10 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
   <div id="modal" hidden>
     <div class="box" role="dialog" aria-modal="true" aria-labelledby="mTitle">
       <h2 id="mTitle">Start a new session?</h2>
-      <p>This deletes <b>all group answers and storm tests</b> from the teacher page, so a new class can start fresh. Students' Chromebooks will also start over the next time they save.</p>
+      <div class="warn"><b>⚠ Stop and check first!</b> Other teachers may be using Storm Alert too. This deletes <b>every team on this page</b>, not just yours. Look at the team list. If you see teams that aren't yours, <b>don't start a new session</b> until they're done.</div>
+      <p>The teacher page will be cleared so a new class can start fresh. Students' Chromebooks will also start over the next time they save.</p>
+      <p class="muted" id="mCount"></p>
+      <label class="chk"><input type="checkbox" id="mine"> I checked. All of these teams are mine, or their teacher is done.</label>
       <label class="chk"><input type="checkbox" id="backup" checked> Save a backup copy in the Google Sheet first (recommended)</label>
       <p class="err" id="mErr" aria-live="polite"></p>
       <div class="acts"><button class="btn" id="mCancel">Cancel</button><button class="btn danger solid" id="mYes">Yes, start fresh</button></div>
@@ -169,7 +175,11 @@ function lock(clear=true){clearInterval(timer);pw='';try{sessionStorage.removeIt
 $('lock').addEventListener('submit',e=>{e.preventDefault();pw=$('pw').value.trim().toLowerCase();$('err').textContent='Checking…';load()});
 $('refresh').onclick=load;
 $('showPw').onclick=()=>{const m=$('pw').classList.toggle('masked');$('showPw').textContent=m?'Show':'Hide';$('showPw').setAttribute('aria-pressed',String(!m));$('pw').focus()};
-$('freshBtn').onclick=()=>{$('mErr').textContent='';$('backup').checked=true;$('modal').hidden=false;$('mCancel').focus()};
+$('freshBtn').onclick=()=>{$('mErr').textContent='';$('backup').checked=true;$('mine').checked=false;$('mYes').disabled=true;
+  const names=[...document.querySelectorAll('#list details.g')].map(d=>d.dataset.g);
+  $('mCount').textContent=names.length?`Teams that will be deleted (${names.length}): ${names.join(', ')}`:'There are no teams on the page right now.';
+  $('modal').hidden=false;$('mCancel').focus()};
+$('mine').onchange=()=>{$('mYes').disabled=!$('mine').checked};
 $('mCancel').onclick=()=>{$('modal').hidden=true};
 $('modal').addEventListener('keydown',e=>{if(e.key==='Escape')$('modal').hidden=true});
 $('mYes').onclick=async()=>{
