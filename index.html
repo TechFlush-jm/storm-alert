@@ -339,7 +339,7 @@ function say(t){$('saveSay').textContent=t}
 async function send(test){
   if(!API||!S.group)return false;
   say('Saving…');
-  try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'save',group:S.group,session:S.session,data:{...S,prog:undefined,session:undefined,program:progText()},test})});
+  try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'save',group:S.group,session:S.session,data:{...S,prog:undefined,session:undefined,dbg:undefined,program:progText()},test})});
     const j=await r.json();if(!j.ok)throw 0;
     if(j.reset){const g=S.group;try{localStorage.removeItem('storm_g_'+g.toLowerCase())}catch(e){}load(g);S.session=j.session;keep();return send()}
     if(j.session&&S.session!==j.session){S.session=j.session;keep()}
@@ -438,7 +438,7 @@ function drawProg(){$('prog').innerHTML=progHTML(false);markBug&&markBug();$('ad
 $('prog').addEventListener('input',e=>{if(e.target.dataset.k==='num')numIn(e)});
 $('prog').addEventListener('change',e=>{const t=e.target,k=t.dataset.k;if(!k)return;
   if(k==='loop')prog.loop=t.value;else prog.rules[+t.dataset.i][k]=k==='num'?(t.value===''?'':Math.max(0,Math.min(255,Math.round(+t.value)))):t.value;
-  if(k==='num'){t.classList.toggle('empty',t.value==='');S.prog=prog;changed()}else drawProg();
+  if(k==='num'){const v=prog.rules[+t.dataset.i].num;t.value=v;t.classList.toggle('empty',v==='');S.prog=prog;changed()}else drawProg();
   clearResults();checkDebug();powerOn()});
 $('prog').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;prog.rules.splice(+b.dataset.del,1);drawProg();clearResults();checkDebug()});
 $('addRule').onclick=()=>{prog.rules.push(blank());drawProg()};
@@ -468,7 +468,7 @@ setInterval(()=>{
 
 /* storm test + debugging */
 const DEBUG_SECS=20;
-let dbg={on:false,prog:'',until:0,target:null,result:''};
+let dbg={on:false};
 let errUntil=0;
 const X=[1,0,0,0,1, 0,1,0,1,0, 0,0,1,0,0, 0,1,0,1,0, 1,0,0,0,1];
 function clearResults(){if(!dbg.on)$('results').innerHTML=''}
@@ -494,44 +494,13 @@ function checkDebug(){
 }
 setInterval(checkDebug,500);
 
-$('runTest').onclick=()=>{
-  audioCtx();
-  const out=$('results');
-  if(!prog.loop||!prog.rules.every(ready)){out.innerHTML=`<p class="hint">Some yellow boxes are still empty. Fill in every box first.</p>`;return}
-  const bugIdea=dbg.on?($('bugIdea')?.value||'').trim():'';
+function grade(){
   const rows=SCEN.map(s=>{const got=prog.loop==='forever'?alarmFor(s).length>0:false;return {s,got,ok:got===s.storm}});
-  const list=rows.map(r=>`<li>${r.ok?'<span style="color:var(--good)">✓</span>':'<span style="color:var(--bad)">✗</span>'} ${r.s.name}: alarm ${r.got?'rang':'stayed quiet'}</li>`).join('');
-  let hint='',target=null;
-  const bad=rows.find(r=>!r.ok);
-  const sens=new Set(prog.rules.map(r=>r.sensor));
-  if(prog.loop==='start'){hint='Your micro:bit only checked one time, right when it turned on. Storms can come at any time. Which block keeps checking over and over?';target={type:'loop'}}
-  else if(bad){
-    const s=bad.s;
-    if(s.storm&&!(sens.has(s.id==='flash'?'light':'sound'))){hint=`The ${s.id==='flash'?'lightning':'thunder'} sneaked past! Your alarm is not watching ${s.id==='flash'?'light':'sound'} yet. What could you add?`;target={type:'add'}}
-    else{
-      const need=(s.id==='flash'||s.id==='dark')?'light':'sound';
-      const i=Math.max(0,prog.rules.findIndex(x=>s.storm?x.sensor===need:fires(x,s)));const r=prog.rules[i];target={type:'rule',i};
-      if(r.op==='<')hint=`Your ${SENS[r.sensor]} block uses less than (&lt;). It waits for the number to get SMALLER. When a storm comes, does the number go up or down?`;
-      else if(s.storm)hint=`The ${s.id==='flash'?'flash':'boom'} was ${s[r.sensor]}. Is that bigger than your number, ${r.num}? Look at your detective numbers from Step 2.`;
-      else hint=`The alarm rang for "${s.name}", but that is not a storm. That ${r.sensor} number was ${s[r.sensor]}. Should your trigger number be higher or lower?`;
-    }
-  }
-  const allOk=rows.every(r=>r.ok);
-  const noSound=prog.rules.every(r=>r.act==='icon');
-  if(allOk&&noSound){hint='Your alarm works, but it only shows a picture. The mission says a <b>sound</b> should play. What could you change?';target={type:'rule',i:0}}
-  const pass=allOk&&!noSound;
-  const result=pass?'Passed':rows.filter(r=>!r.ok).map(r=>(r.s.storm?'Missed: ':'False alarm: ')+r.s.name).join('; ')||'Works, but no sound';
-  S.tests++;if(pass)S.passed=true;keep();clearTimeout(saveT);
-  send({program:progText(),result,bug:bugIdea});
-  if(pass){
-    dbg.on=false;markBug();$('runTest').hidden=false;
-    out.innerHTML=`<ul class="tl">${list}</ul><p class="say">Storm test passed! Your alarm warns us about lightning AND thunder. Go to Step 4 to make it real.</p>${bugIdea?'<p class="tiny">Great debugging, engineers!</p>':''}`;
-    document.querySelectorAll('#steps button')[2].classList.add('done');
-    return;
-  }
-  dbg={on:true,prog:progText(),until:Date.now()+DEBUG_SECS*1000,target,result};
-  errUntil=Date.now()+2500;tone(220,140,.6,'sawtooth');
-  out.innerHTML=`<div class="bugbox">
+  const allOk=rows.every(r=>r.ok),noSound=prog.rules.every(r=>r.act==='icon');
+  return {rows,allOk,noSound,pass:allOk&&!noSound};
+}
+function bugBox(list,hint){
+  $('results').innerHTML=`<div class="bugbox">
     <h4>Error! Bug found</h4>
     <ul class="tl">${list}</ul>
     <p class="hint">${hint}</p>
@@ -541,10 +510,52 @@ $('runTest').onclick=()=>{
     <ul class="dq"><li id="dq1"></li><li id="dq2"></li><li id="dq3"></li></ul>
     <button class="btn main" id="retest" disabled>Test again</button>
   </div>`;
-  $('bugIdea').addEventListener('input',checkDebug);
+  $('bugIdea').value=dbg.idea||'';
+  $('bugIdea').addEventListener('input',()=>{dbg.idea=$('bugIdea').value;S.dbg=dbg;keep();checkDebug()});
   $('retest').onclick=()=>$('runTest').onclick();
   $('runTest').hidden=true;
   markBug();checkDebug();
+}
+$('runTest').onclick=()=>{
+  audioCtx();
+  const out=$('results');
+  if(!prog.loop||!prog.rules.every(ready)){out.innerHTML=`<p class="hint">Some yellow boxes are still empty. Fill in every box first.</p>`;return}
+  const bugIdea=dbg.on?($('bugIdea')?.value||'').trim():'';
+  const {rows,allOk,noSound,pass}=grade();
+  const list=rows.map(r=>`<li>${r.ok?'<span style="color:var(--good)">✓</span>':'<span style="color:var(--bad)">✗</span>'} ${r.s.name}: alarm ${r.got?'rang':'stayed quiet'}</li>`).join('');
+  let hint='',target=null;
+  const bad=rows.find(r=>!r.ok);
+  const sens=new Set(prog.rules.map(r=>r.sensor));
+  if(prog.loop==='start'){hint='Your micro:bit only checked one time, right when it turned on. Storms can come at any time. Which block keeps checking over and over?';target={type:'loop'}}
+  else if(bad){
+    const s=bad.s;
+    if(s.storm&&!(sens.has(s.id==='flash'?'light':'sound'))){
+      const w=s.id==='flash'?'light':'sound';
+      if(prog.rules.length<2){hint=`The ${s.id==='flash'?'lightning':'thunder'} sneaked past! Your alarm is not watching ${w} yet. What could you add?`;target={type:'add'}}
+      else{hint=`The ${s.id==='flash'?'lightning':'thunder'} sneaked past! Both of your if blocks watch the same thing. Which one should watch ${w} instead?`;target={type:'rule',i:1}}
+    }
+    else{
+      const need=(s.id==='flash'||s.id==='dark')?'light':'sound';
+      const i=Math.max(0,prog.rules.findIndex(x=>s.storm?x.sensor===need:fires(x,s)));const r=prog.rules[i];target={type:'rule',i};
+      if(r.op==='<')hint=`Your ${SENS[r.sensor]} block uses less than (&lt;). It waits for the number to get SMALLER. When a storm comes, does the number go up or down?`;
+      else if(s.storm)hint=`The ${s.id==='flash'?'flash':'boom'} was ${s[r.sensor]}. Is that bigger than your number, ${r.num}? Look at your detective numbers from Step 2.`;
+      else hint=`The alarm rang for "${s.name}", but that is not a storm. That ${r.sensor} number was ${s[r.sensor]}. Should your trigger number be higher or lower?`;
+    }
+  }
+  if(allOk&&noSound){hint='Your alarm works, but it only shows a picture. The mission says a <b>sound</b> should play. What could you change?';target={type:'rule',i:0}}
+  const result=pass?'Passed':rows.filter(r=>!r.ok).map(r=>(r.s.storm?'Missed: ':'False alarm: ')+r.s.name).join('; ')||'Works, but no sound';
+  S.tests++;if(pass)S.passed=true;keep();clearTimeout(saveT);
+  send({program:progText(),result,bug:bugIdea});
+  if(pass){
+    dbg={on:false};S.dbg=null;keep();markBug();$('runTest').hidden=false;
+    out.innerHTML=`<ul class="tl">${list}</ul><p class="say">Storm test passed! Your alarm warns us about lightning AND thunder. Go to Step 4 to make it real.</p>${bugIdea?'<p class="tiny">Great debugging, engineers!</p>':''}`;
+    document.querySelectorAll('#steps button')[2].classList.add('done');
+    return;
+  }
+  dbg={on:true,prog:progText(),until:Date.now()+DEBUG_SECS*1000,target,result,list,hint,idea:''};
+  S.dbg=dbg;keep();
+  errUntil=Date.now()+2500;tone(220,140,.6,'sawtooth');
+  bugBox(list,hint);
   out.scrollIntoView({behavior:'smooth',block:'nearest'});
 };
 /* blueprint */
@@ -574,6 +585,7 @@ $('dl').onclick=async()=>{
   const m=$('dlSay');
   if(!(S.prog.loop&&S.prog.rules.every(ready))){m.textContent='Finish your alarm in Step 3 first.';return}
   if(!S.passed){m.textContent='Pass the storm test in Step 3 first. Then come back!';return}
+  if(!grade().pass){m.textContent='Your alarm changed since it passed, and now it has a bug. Go back to Step 3 and run the storm test again.';return}
   if(!window.MbFs){m.textContent='Still loading. Try again in a few seconds.';return}
   m.textContent='Building your file…';$('dl').disabled=true;
   try{
@@ -616,9 +628,10 @@ function load(g){
   prog=S.prog;
   document.querySelectorAll('[data-f]').forEach(el=>el.value=S[el.dataset.f]??'');
   document.querySelectorAll('[data-q=first] button').forEach(b=>b.classList.toggle('pick',b.textContent===S.choice));
-  $('sayFirst').textContent='';dbg.on=false;$('runTest').hidden=false;$('results').innerHTML='';
+  $('sayFirst').textContent='';dbg={on:false};$('runTest').hidden=false;$('results').innerHTML='';
   $('gname').textContent=g;$('gbar').hidden=false;say(API?'':'');
   drawProg();check2();
+  if(S.dbg&&S.dbg.on){dbg=S.dbg;bugBox(dbg.list,dbg.hint)}
   $('gate').hidden=true;$('mission').hidden=false;$('steps').hidden=false;show(0);
 }
 function gate(){$('gate').hidden=false;$('mission').hidden=true;$('gbar').hidden=true;$('steps').hidden=true;$('gIn').value='';$('gIn').focus()}
