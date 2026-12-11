@@ -110,7 +110,7 @@ const $=id=>document.getElementById(id);
 const API=(window.STORM_API||'').trim();
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let pw='',timer=null,open=new Set();
-try{pw=sessionStorage.getItem('storm_pw')||''}catch(e){}
+try{sessionStorage.removeItem('storm_pw')}catch(e){}
 
 const ago=d=>{const s=Math.round((Date.now()-new Date(d))/1000);if(!isFinite(s))return '';
   if(s<60)return 'just now';if(s<3600)return Math.round(s/60)+' min ago';if(s<86400)return Math.round(s/3600)+' hr ago';return new Date(d).toLocaleDateString()};
@@ -125,7 +125,6 @@ async function load(){
   try{
     const d=await fetchData();if(!d)return;
     if(!d.ok){lock(false);$('err').textContent='That password is not right. Check the spelling and try again.';return}
-    try{sessionStorage.setItem('storm_pw',pw)}catch(e){}
     $('lock').hidden=true;$('dash').hidden=false;render(d);
     if(d.url&&/^https:\/\/docs\.google\.com\//.test(d.url)){$('sheetLink').href=d.url;$('sheetLink').hidden=false}
     clearInterval(timer);timer=setInterval(load,30000);
@@ -175,7 +174,7 @@ $('mYes').onclick=async()=>{
   $('mYes').disabled=false;
 };
 $('lockBtn').onclick=()=>lock(true);
-if(pw){$('lock').hidden=true;$('opening').hidden=false;load().finally(()=>{$('opening').hidden=true})}
+$('pw').focus();
 }
 </script>
 </body>
