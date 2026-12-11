@@ -56,6 +56,10 @@ details.g summary{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1.
 .tests{grid-column:1/-1}
 .tests li{margin:4px 0}
 .muted{color:var(--soft)}
+#lock a{color:var(--bolt)}
+details.hint{margin:0 0 14px;background:var(--panel2);border-radius:12px;padding:4px 14px}
+details.hint summary{font-weight:800;cursor:pointer;min-height:40px;display:flex;align-items:center;color:var(--bolt)}
+details.hint p{margin:8px 0}
 .acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .btn.danger{border-color:var(--bad);color:var(--bad)}
@@ -75,6 +79,11 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
     <div class="pwrow"><input id="pw" type="text" class="masked" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" required><button class="btn" type="button" id="showPw" aria-pressed="false">Show</button></div>
     <button class="btn main" type="submit">Open</button>
     <p class="err" id="err" aria-live="polite"></p>
+    <details class="hint">
+      <summary>Need the password?</summary>
+      <p><b>Riddle:</b> When you feel sick, you're <i>under</i> me.<br>A friend who leaves in hard times is a "fair-____ friend."<br>Strong people can ____ the storm.<br>What am I? <span class="muted">(The answer is the password.)</span></p>
+      <p>Still stuck? Email Josh Morris at <a href="mailto:jmorris@bradleyschools.org">jmorris@bradleyschools.org</a>.</p>
+    </details>
     <p style="margin:0"><a href="directions.html">How Storm Alert works for teachers</a></p>
   </form>
 
