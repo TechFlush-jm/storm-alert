@@ -71,6 +71,10 @@ main{padding:24px 0 40px}
 .choices button.pick{border-color:var(--bolt);background:var(--panel2)}
 .say{min-height:1.5em;font-weight:700;color:var(--bolt)}
 .nav{display:flex;justify-content:space-between;gap:10px;margin-top:22px}
+.navsay:not(:empty){margin-top:22px;background:#3a2a0a;border:2px solid var(--bolt);border-radius:14px;padding:12px 16px;font-weight:700}
+.navsay ul{margin:6px 0 0;padding-left:22px}
+.btn.dim{opacity:.55}
+.steps button.locked{opacity:.5;cursor:not-allowed}
 .hint{border-left:5px solid var(--bolt);padding:4px 0 4px 14px;margin:12px 0}
 label.num{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0}
 label.num input{width:90px;min-height:44px;border-radius:10px;border:2px solid var(--soft);background:var(--bg);color:var(--ink);padding:6px 10px;font-size:18px}
@@ -273,6 +277,7 @@ details.code pre{background:var(--bg);border-radius:10px;padding:12px;overflow-x
   </div>
 </section>
 
+<div class="navsay" id="navSay" aria-live="polite"></div>
 <div class="nav" id="navBar">
   <button class="btn" id="back">Back</button>
   <button class="btn main" id="next">Next</button>
@@ -319,7 +324,7 @@ const $=id=>document.getElementById(id);
 const store={get(k,d){try{const v=localStorage.getItem('storm_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('storm_'+k,JSON.stringify(v))}catch(e){}}};
 const API=(window.STORM_API||'').trim();
 const blank=()=>({sensor:'',op:'',num:'',act:''});
-const fresh=g=>({group:g,step:1,choice:'',why:'',plan:'',room:'',flash:'',talk:'',boom:'',noticed:'',prog:{loop:'',rules:[blank()]},tests:0,passed:false,fixes:'',real:'',r1:'',r3:'',r4:'',r5:''});
+const fresh=g=>({group:g,step:1,choice:'',why:'',plan:'',room:'',flash:'',talk:'',boom:'',noticed:'',prog:{loop:'',rules:[blank()]},tests:0,passed:false,dl:false,fixes:'',real:'',r1:'',r3:'',r4:'',r5:''});
 let S=fresh('');
 const keep=()=>{if(S.group)store.set('g_'+S.group.toLowerCase(),S)};
 let saveT=null;
@@ -334,13 +339,51 @@ async function send(test){
     say('Saved ✓');return true}
   catch(e){say('Not saved yet. Keep working.');return false}
 }
-function changed(){keep();clearTimeout(saveT);if(API){say('Saving…');saveT=setTimeout(()=>send(),2000)}}
+function changed(){if(typeof refreshLocks==='function')refreshLocks();keep();clearTimeout(saveT);if(API){say('Saving…');saveT=setTimeout(()=>send(),2000)}}
 
 /* ---------- steps ---------- */
 const names=['1. Think','2. Sensors','3. Build and test','4. Make it real','5. Explain'];
 let cur=0;
 $('steps').innerHTML=names.map((n,i)=>`<button data-i="${i}">${n}</button>`).join('');
+const words=v=>String(v??'').trim().split(/\s+/).filter(w=>/[a-z]/i.test(w)).length;
+function needs(i){
+  const n=[],num=k=>(S[k]===''||S[k]==null)?null:+S[k];
+  if(i===0){
+    if(S.choice!=='The flash')n.push('Pick the right answer: which clue do you get first?');
+    if(words(S.why)<3)n.push('Tell why you think so. Use at least 3 words.');
+    if(words(S.plan)<3)n.push('Answer: what part of the micro:bit can see light?');
+  }
+  if(i===1){
+    if(['room','flash','talk','boom'].some(k=>num(k)===null))n.push('Fill in all 4 numbers.');
+    else if(!(num('flash')>num('room')&&num('boom')>num('talk')))n.push('Check your numbers. Storm numbers should be bigger than normal ones.');
+    if(words(S.noticed)<3)n.push('Answer: what do you notice?');
+  }
+  if(i===2){
+    if(!(S.passed&&grade().pass))n.push('Pass the storm test.');
+    if(S.tests>1&&words(S.fixes)<3)n.push('Answer: what did you change? Why?');
+  }
+  if(i===3){
+    if(!S.dl&&words(S.real)<3)n.push('Download your alarm, or write what happened on the real micro:bit.');
+  }
+  return n;
+}
+function reach(){let k=0;while(k<4&&!needs(k).length)k++;return k}
+function refreshLocks(){
+  if(!$('steps'))return;
+  const u=reach();
+  document.querySelectorAll('#steps button').forEach((b,j)=>{const locked=j>u;b.disabled=locked;b.classList.toggle('locked',locked);b.textContent=(locked?'🔒 ':'')+names[j]});
+  $('next').classList.toggle('dim',needs(cur).length>0);
+  if(!needs(cur).length)$('navSay').innerHTML='';
+}
+function blocked(step){
+  const list=needs(step).map(x=>`<li>${x}</li>`).join('');
+  $('navSay').innerHTML=`<b>Before you go on:</b><ul>${list}</ul>`;
+  $('navSay').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
 function show(i){
+  const u=reach();
+  if(i>cur&&i>u){if(u!==cur){i=u}else{blocked(cur);return}}
+  $('navSay').innerHTML='';
   cur=Math.max(0,Math.min(4,i));
   document.querySelectorAll('.step').forEach((s,j)=>s.classList.toggle('on',j===cur));
   document.querySelectorAll('#steps button').forEach((b,j)=>{b.toggleAttribute('aria-current',false);if(j===cur)b.setAttribute('aria-current','step')});
@@ -350,6 +393,7 @@ function show(i){
   if(S.group&&cur+1>S.step){S.step=cur+1;changed()}
   $('back').style.visibility=cur?'visible':'hidden';
   $('next').style.visibility=cur<4?'visible':'hidden';
+  refreshLocks();
   window.scrollTo({top:0});
 }
 $('steps').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(+b.dataset.i)});
@@ -532,7 +576,7 @@ $('runTest').onclick=()=>{
   }
   if(allOk&&noSound){hint='Your alarm works. But it only shows a picture. It needs to make a <b>sound</b>. What could you change?';target={type:'rule',i:0}}
   const result=pass?'Passed':rows.filter(r=>!r.ok).map(r=>(r.s.storm?'Missed: ':'False alarm: ')+r.s.name).join('; ')||'Works, but no sound';
-  S.tests++;if(pass)S.passed=true;keep();clearTimeout(saveT);
+  S.tests++;if(pass)S.passed=true;keep();refreshLocks();clearTimeout(saveT);
   send({program:progText(),result,bug:bugIdea});
   if(pass){
     dbg={on:false};S.dbg=null;keep();markBug();$('runTest').hidden=false;
@@ -582,6 +626,7 @@ $('dl').onclick=async()=>{
     fs.write('main.py',pyCode());
     const name='storm-alert-'+S.group.toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.hex';
     await saveFile(name,fs.getUniversalHex());
+    S.dl=true;changed();
     m.textContent='Done! Now drag '+name+' onto MICROBIT.';
   }catch(e){m.textContent='Oops. That did not work. Try again. Then ask your teacher.'}
   $('dl').disabled=false;
