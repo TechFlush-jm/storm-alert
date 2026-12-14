@@ -221,6 +221,7 @@ details.code pre{background:var(--bg);border-radius:10px;padding:12px;overflow-x
       <li>Wait for the light on the back to stop blinking.</li>
       <li>Test it! Shine a flashlight. Clap loud!</li>
     </ol>
+    <p class="hint"><b>Clap not working?</b> Clap close to the front of the micro:bit. Still nothing? Go back to Step 3. Try a smaller sound number, like 100. Then download again.</p>
     <div class="addrow"><button class="btn main" id="dl">Download to my micro:bit</button><span class="say" id="dlSay" aria-live="polite"></span></div>
     <details class="code"><summary>See your alarm as typed code</summary><pre id="py"></pre><p class="tiny">This is your same alarm. It is written in a code language called Python.</p></details>
   </div>
@@ -605,14 +606,27 @@ $('runTest').onclick=()=>{
 };
 /* blueprint */
 function pyCode(){
-  const p=S.prog,body=[];
+  const p=S.prog,body=[],setup=[];
+  let usedEvent=false;
   p.rules.forEach(r=>{
-    body.push(`if ${r.sensor==='light'?'display.read_light_level()':'microphone.sound_level()'} ${r.op} ${r.num}:`);
+    let cond;
+    if(r.sensor==='light')cond=`display.read_light_level() ${r.op} ${r.num}`;
+    else if(r.op==='>'&&!usedEvent){
+      // A clap is very short. A "loud sound event" remembers it, so the alarm never misses one.
+      usedEvent=true;
+      setup.push(`microphone.set_threshold(SoundEvent.LOUD, ${r.num})`);
+      cond='microphone.was_event(SoundEvent.LOUD)';
+    }else cond=`microphone.sound_level() ${r.op} ${r.num}`;
+    body.push(`if ${cond}:`);
     if(r.act==='tone')body.push('    music.pitch(1047, 500)');
     if(r.act==='sound')body.push('    audio.play(Sound.SOARING)');
     if(r.act==='icon')body.push('    display.show(Image("00990:09900:99990:00990:09900"))','    sleep(1000)','    display.clear()');
+    body.push('__FORGET__');
   });
+  const forget=usedEvent?['    microphone.was_event(SoundEvent.LOUD)  # forget the alarm\'s own sound']:[];
+  for(let i=body.length-1;i>=0;i--)if(body[i]==='__FORGET__')body.splice(i,1,...forget);
   const L=['# Storm Alert by '+S.group,'from microbit import *','import music',''];
+  if(setup.length)L.push(...setup,'');
   if(p.loop==='forever'){L.push('while True:');body.forEach(b=>L.push('    '+b));L.push('    sleep(50)')}else L.push(...body);
   return L.join('\n')+'\n';
 }
