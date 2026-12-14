@@ -531,6 +531,13 @@ function checkDebug(){
 }
 setInterval(checkDebug,500);
 
+function closeTip(){
+  const top={light:230,sound:200};
+  const close=prog.rules.filter(r=>r.op==='>'&&top[r.sensor]-r.num<=15);
+  if(!close.length)return '';
+  const r=close[0];
+  return `<p class="hint"><b>Tip:</b> Your ${SENS[r.sensor]} number (${r.num}) is very close to the storm number (${top[r.sensor]}). A real micro:bit might miss a storm that is a little weaker. A number closer to the middle is safer.</p>`;
+}
 function grade(){
   const rows=SCEN.map(s=>{const got=prog.loop==='forever'?alarmFor(s).length>0:false;return {s,got,ok:got===s.storm}});
   const allOk=rows.every(r=>r.ok),noSound=prog.rules.every(r=>r.act==='icon');
@@ -575,6 +582,7 @@ $('runTest').onclick=()=>{
       const need=(s.id==='flash'||s.id==='dark')?'light':'sound';
       const i=Math.max(0,prog.rules.findIndex(x=>s.storm?x.sensor===need:fires(x,s)));const r=prog.rules[i];target={type:'rule',i};
       if(r.op==='<')hint=`Your ${SENS[r.sensor]} block uses <b>less than</b>. It waits for the number to get SMALLER. In a storm, does the number go up or down?`;
+      else if(s.storm&&+r.num===s[r.sensor])hint=`Your number is ${r.num}. The ${s.id==='flash'?'flash':'boom'} is also ${s[r.sensor]}. They are the same! The ${s.id==='flash'?'flash':'boom'} has to be <b>greater than</b> your number. Is ${s[r.sensor]} greater than ${r.num}? Try a smaller number.`;
       else if(s.storm)hint=`The ${s.id==='flash'?'flash':'boom'} was ${s[r.sensor]}. Is ${s[r.sensor]} greater than your number, ${r.num}? Look at your numbers from Step 2.`;
       else hint=`The alarm rang for "${s.name}". That is not a storm! The ${r.sensor} number was ${s[r.sensor]}. Should your number be bigger or smaller?`;
     }
@@ -585,7 +593,7 @@ $('runTest').onclick=()=>{
   send({program:progText(),result,bug:bugIdea});
   if(pass){
     dbg={on:false};S.dbg=null;keep();markBug();$('runTest').hidden=false;
-    out.innerHTML=`<ul class="tl">${list}</ul><p class="say">You passed! Your alarm warns us about lightning AND thunder. Go to Step 4.</p>${bugIdea?'<p class="tiny">Great job fixing your bug!</p>':''}`;
+    out.innerHTML=`<ul class="tl">${list}</ul><p class="say">You passed! Your alarm warns us about lightning AND thunder. Go to Step 4.</p>${bugIdea?'<p class="tiny">Great job fixing your bug!</p>':''}${closeTip()}`;
     document.querySelectorAll('#steps button')[2].classList.add('done');
     return;
   }
