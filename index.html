@@ -44,6 +44,8 @@ header p{margin:0 0 14px;color:var(--soft);max-width:60ch}
 textarea.open{width:100%;min-height:90px;border-radius:12px;border:2px solid var(--soft);background:var(--bg);color:var(--ink);padding:10px;font-size:16px;margin-top:6px}
 label.q{display:block;font-weight:800;margin-top:14px}
 </style>
+<div id="pvBar" hidden><div class="wrap"><span><b>Teacher preview.</b> All steps are unlocked. Nothing is saved or sent.</span><span class="pvbtns"><button class="btn" id="pvReset">Start over</button><button class="btn main" id="pvExit">Back to teacher view</button></span></div></div>
+<style>#pvBar{background:var(--bolt);color:#1a1a1a;font-weight:700;position:sticky;top:0;z-index:20}#pvBar .wrap{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding-block:8px}#pvBar .btn{border-color:#1a1a1a;color:#1a1a1a;background:transparent}#pvBar .btn.main{background:#1a1a1a;color:var(--bolt)}.pvbtns{display:flex;gap:8px}</style>
 <header>
   <div class="wrap">
     <div class="ttop"><h1>Storm Alert!</h1><a class="tlink" href="teacher.html">Teacher login</a></div>
@@ -326,10 +328,13 @@ const API=(window.STORM_API||'').trim();
 const blank=()=>({sensor:'',op:'',num:'',act:''});
 const fresh=g=>({group:g,step:1,choice:'',why:'',plan:'',room:'',flash:'',talk:'',boom:'',noticed:'',prog:{loop:'',rules:[blank()]},tests:0,passed:false,dl:false,fixes:'',real:'',r1:'',r3:'',r4:'',r5:''});
 let S=fresh('');
-const keep=()=>{if(S.group)store.set('g_'+S.group.toLowerCase(),S)};
+let PREVIEW=false;
+try{PREVIEW=/[?&]preview\b/.test(location.search)&&sessionStorage.getItem('storm_preview')==='1'}catch(e){}
+const keep=()=>{if(S.group&&!PREVIEW)store.set('g_'+S.group.toLowerCase(),S)};
 let saveT=null;
 function say(t){$('saveSay').textContent=t}
 async function send(test){
+  if(PREVIEW){say('Preview: not saved');return true}
   if(!API||!S.group)return false;
   say('Saving…');
   try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'save',group:S.group,session:S.session,data:{...S,prog:undefined,session:undefined,dbg:undefined,program:progText()},test})});
@@ -339,7 +344,7 @@ async function send(test){
     say('Saved ✓');return true}
   catch(e){say('Not saved yet. Keep working.');return false}
 }
-function changed(){if(typeof refreshLocks==='function')refreshLocks();keep();clearTimeout(saveT);if(API){say('Saving…');saveT=setTimeout(()=>send(),2000)}}
+function changed(){if(typeof refreshLocks==='function')refreshLocks();keep();clearTimeout(saveT);if(PREVIEW){say('Preview: not saved');return}if(API){say('Saving…');saveT=setTimeout(()=>send(),2000)}}
 
 /* ---------- steps ---------- */
 const names=['1. Think','2. Sensors','3. Build and test','4. Make it real','5. Explain'];
@@ -367,7 +372,7 @@ function needs(i){
   }
   return n;
 }
-function reach(){let k=0;while(k<4&&!needs(k).length)k++;return k}
+function reach(){if(PREVIEW)return 4;let k=0;while(k<4&&!needs(k).length)k++;return k}
 function refreshLocks(){
   if(!$('steps'))return;
   const u=reach();
@@ -652,6 +657,7 @@ check2();
 /* step 5 */
 document.querySelectorAll('[data-f]').forEach(el=>el.addEventListener('input',()=>{S[el.dataset.f]=el.value;changed();if(el.type==='number')check2()}));
 $('sendT').onclick=async()=>{keep();clearTimeout(saveT);
+  if(PREVIEW){$('sendSay').textContent='Preview: answers are not sent.';return}
   if(!API){$('sendSay').textContent='This is not ready yet. Tell your teacher.';return}
   $('sendSay').textContent='Sending…';$('sendSay').textContent=await send()?'Sent! Great work, engineers!':'It did not send. Try again. Then ask your teacher.'};
 
@@ -673,7 +679,12 @@ $('gateForm').addEventListener('submit',e=>{e.preventDefault();
   if(g.length<2){$('gateSay').textContent='Type a longer team name.';return}
   load(g);changed()});
 $('switchG').onclick=()=>{keep();clearTimeout(saveT);if(API&&S.group)send();gate()};
-gate();
+if(PREVIEW){
+  $('pvBar').hidden=false;$('switchG').hidden=true;
+  $('pvReset').onclick=()=>{load('Teacher Preview');say('Preview: not saved')};
+  $('pvExit').onclick=()=>{try{sessionStorage.removeItem('storm_preview')}catch(e){}location.href='teacher.html'};
+  load('Teacher Preview');say('Preview: not saved');
+}else gate();
 }
 </script>
 </body>
